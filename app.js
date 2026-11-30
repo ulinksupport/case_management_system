@@ -1365,7 +1365,10 @@ async function loadChildCasesOnDemand() {
 
     renderKpis();
 
-    if (state.relationshipFilter === "Child") {
+    if (
+      state.relationshipFilter === "Child" ||
+      state.relationshipFilter === "linked"
+    ) {
       renderCaseTable();
     }
   }
@@ -2127,8 +2130,7 @@ const elements = {
   kpiGrid: document.getElementById("kpiGrid"),
   ingestionKpis: document.getElementById("ingestionKpis"),
   caseSearch: document.getElementById("caseSearch"),
-  caseTypeFilter: document.getElementById("caseTypeFilter"),
-  matchFilter: document.getElementById("matchFilter"),
+
   caseCount: document.getElementById("caseCount"),
   unrepliedCount:
     document.getElementById("unrepliedCount"),
@@ -2605,8 +2607,6 @@ function renderCaseTable() {
   }
 
   const query = elements.caseSearch.value.trim().toLowerCase();
-  const type = elements.caseTypeFilter.value;
-  const match = elements.matchFilter.value;
   const relationship =
     state.relationshipFilter || "all";
 
@@ -2696,8 +2696,6 @@ function renderCaseTable() {
 
 
     return searchable.includes(query)
-      && (type === "all" || item.caseType === type)
-      && (match === "all" || item.matchState === match)
       && (
         (
           relationship === "all" &&
@@ -2721,6 +2719,20 @@ function renderCaseTable() {
         ) ||
 
         (
+          relationship === "linked" &&
+          Array.isArray(item.relatedTickets) &&
+          item.relatedTickets.some(ticket => {
+            const relatedId = String(ticket.ticketId || "").trim();
+            const currentId = String(item.zohoTicketId || "").trim();
+            const role = String(ticket.associatedType || "").trim().toLowerCase();
+
+            return relatedId &&
+              relatedId !== currentId &&
+              (role === "parent" || role === "child");
+          })
+        ) ||
+
+        (
           relationship === "unreplied" &&
           item.needsReply === true &&
           item.replyStateReady === true &&
@@ -2728,6 +2740,7 @@ function renderCaseTable() {
             .trim()
             .toLowerCase() !== "closed"
         )
+
       );
   });
 
@@ -2767,7 +2780,7 @@ function renderCaseTable() {
   }
 
   if (
-    state.relationshipFilter === "Child" &&
+    (state.relationshipFilter === "Child" || state.relationshipFilter === "linked") &&
     state.childCasesLoading
   ) {
     elements.caseCount.textContent = "Loading";
@@ -2779,7 +2792,7 @@ function renderCaseTable() {
   }
 
   if (
-    state.relationshipFilter === "Child" &&
+    (state.relationshipFilter === "Child" || state.relationshipFilter === "linked") &&
     state.childCasesError
   ) {
     elements.caseCount.textContent = "—";
@@ -9025,22 +9038,6 @@ function bindEvents() {
     }
   );
 
-  elements.caseTypeFilter.addEventListener(
-    "change",
-    () => {
-      state.casePage = 1;
-      renderCaseTable();
-    }
-  );
-
-  elements.matchFilter.addEventListener(
-    "change",
-    () => {
-      state.casePage = 1;
-      renderCaseTable();
-    }
-  );
-
   elements.casePrevPage.addEventListener(
     "click",
     () => {
@@ -10769,7 +10766,7 @@ document
 
         renderCaseTable();
 
-        if (state.relationshipFilter === "Child") {
+        if (state.relationshipFilter === "Child" || state.relationshipFilter === "linked") {
           loadChildCasesOnDemand();
 
         } else if (state.relationshipFilter === "unreplied") {
