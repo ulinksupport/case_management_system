@@ -2306,6 +2306,51 @@ tr[data-velox-id] .secondary-text {
   }
 }
 
+/* Linked Tickets table alignment */
+#linkedTicketsTable {
+  width: 100%;
+  table-layout: fixed;
+}
+
+#linkedTicketsTable th,
+#linkedTicketsTable td {
+  text-align: left;
+  vertical-align: middle;
+  padding: 12px 10px;
+  overflow-wrap: anywhere;
+}
+
+#linkedTicketsTable th:nth-child(1) {
+  width: 12%;
+}
+
+#linkedTicketsTable th:nth-child(2) {
+  width: 14%;
+}
+
+#linkedTicketsTable th:nth-child(3) {
+  width: 38%;
+}
+
+#linkedTicketsTable th:nth-child(4) {
+  width: 12%;
+}
+
+#linkedTicketsTable th:nth-child(5) {
+  width: 24%;
+}
+
+.linked-ticket-open-button,
+.zoho-ticket-open-button {
+  white-space: nowrap;
+  margin: 3px 0;
+}
+
+#linkedTicketsTable td:last-child button {
+  display: block;
+  width: 100%;
+}
+
 /* Master Chronology timeline starts below summary */
 
 #timelineContainer.master-chronology-mode::before {
