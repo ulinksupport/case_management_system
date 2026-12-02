@@ -7763,9 +7763,17 @@ async function fetchAiCaseGuidance(ticketId) {
 }
 
 async function resolveAiGuidanceAction(
+  ticketId,
+  suggestionKey,
   caseIdentifier,
   dismissedAction
 ) {
+  const normalizedTicketId =
+    String(ticketId || "").trim();
+
+  const normalizedSuggestionKey =
+    String(suggestionKey || "").trim();
+
   const normalizedCaseIdentifier =
     String(caseIdentifier || "").trim();
 
@@ -7773,35 +7781,33 @@ async function resolveAiGuidanceAction(
     String(dismissedAction || "").trim();
 
   if (
-    !normalizedCaseIdentifier ||
+    !/^\d{10,30}$/.test(normalizedTicketId) ||
+    !/^case:\d{10,30}$/.test(normalizedSuggestionKey) ||
     !normalizedAction
   ) {
     throw new Error(
-      "Case identifier and dismissed action are required."
+      "Verified case information is required. Please refresh the case."
     );
   }
 
   const response =
     await fetch(
       buildApiUrl(
-        appConfig.endpoints
-          .aiCaseGuidanceResolve
+        appConfig.endpoints.aiCaseGuidanceResolve
       ),
       {
         method: "POST",
 
         headers: {
           Accept: "application/json",
-          "Content-Type":
-            "application/json"
+          "Content-Type": "application/json"
         },
 
         body: JSON.stringify({
-          caseIdentifier:
-            normalizedCaseIdentifier,
-
-          dismissedAction:
-            normalizedAction
+          ticketId: normalizedTicketId,
+          suggestionKey: normalizedSuggestionKey,
+          caseIdentifier: normalizedCaseIdentifier,
+          dismissedAction: normalizedAction
         })
       }
     );
@@ -7812,8 +7818,7 @@ async function resolveAiGuidanceAction(
     );
   }
 
-  const result =
-    await response.json();
+  const result = await response.json();
 
   if (!result?.success) {
     throw new Error(
@@ -10111,8 +10116,21 @@ function bindEvents() {
           "Saving...";
 
         try {
+          const resolutionCase =
+            state.cases.find(
+              item => item.id === state.selectedCaseId
+            );
+
+          const resolutionTicketId =
+            String(resolutionCase?.zohoTicketId || "").trim();
+
+          const resolutionGuidance =
+            state.aiCaseGuidance.get(resolutionTicketId);
+
           await resolveAiGuidanceAction(
-            caseIdentifier,
+            resolutionTicketId,
+            resolutionGuidance?.suggestionKey,
+            resolutionGuidance?.caseIdentifier || caseIdentifier,
             dismissedAction
           );
 
