@@ -5014,16 +5014,18 @@ function renderCaseDetail(caseItem) {
     )}
         </span>
 
-        ${caseItem.zohoTicketId
+        ${/^\d{10,30}$/.test(String(caseItem.zohoTicketId || "").trim())
       ? `
-      <button
-        class="media-view-button zoho-ticket-open-button"
-        type="button"
-        data-zoho-ticket-id="${escapeHtml(caseItem.zohoTicketId)}"
-      >
-        Open in Zoho ↗
-      </button>
-    `
+        <a
+          class="media-view-button"
+          href="https://desk.zoho.com/support/ulink/ShowHomePage.do#Cases/dv/${encodeURIComponent(String(caseItem.zohoTicketId).trim())}"
+          target="_blank"
+          rel="noopener noreferrer"
+          style="text-decoration:none;"
+        >
+          Open in Zoho ↗
+        </a>
+      `
       : ""
     }
       </div>
@@ -5186,24 +5188,32 @@ function renderCaseDetail(caseItem) {
           </td>
 
           <td>
-            <button
-              type="button"
-              class="media-view-button linked-ticket-open-button"
-              data-linked-ticket-id="${escapeHtml(ticket.ticketId)}"
-            >
-              Open ${escapeHtml(ticket.associatedType || "Linked")} Case ↗
-            </button>
-
-            ${ticket.ticketId
+            ${/^\d{10,30}$/.test(String(ticket.ticketId || "").trim())
           ? `
-                  <button
-                    type="button"
-                    class="media-view-button zoho-ticket-open-button"
-                    data-zoho-ticket-id="${escapeHtml(ticket.ticketId)}"
-                  >
-                    Open in Zoho ↗
-                  </button>
-                `
+        <a
+          class="media-view-button"
+          href="${escapeHtml(
+            window.location.pathname +
+            "?openTicket=" +
+            encodeURIComponent(String(ticket.ticketId).trim())
+          )}"
+          target="_blank"
+          rel="noopener noreferrer"
+          style="text-decoration:none;"
+        >
+          Open ${escapeHtml(ticket.associatedType || "Linked")} Case ↗
+        </a>
+
+        <a
+          class="media-view-button"
+          href="https://desk.zoho.com/support/ulink/ShowHomePage.do#Cases/dv/${encodeURIComponent(String(ticket.ticketId).trim())}"
+          target="_blank"
+          rel="noopener noreferrer"
+          style="text-decoration:none;"
+        >
+          Open in Zoho ↗
+        </a>
+      `
           : ""
         }
           </td>
