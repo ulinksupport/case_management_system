@@ -415,18 +415,41 @@
         <!-- FOCUS CASES -->
         <section class="view" id="view-focus-cases">
 
-          <div class="page-heading">
-            <div>
-              <p class="eyebrow">FOCUS CASES</p>
-              <h1>Focus Cases</h1>
+          <div style="display:flex; align-items:center;
+            justify-content:space-between;
+            margin-bottom:16px;">
+            <h2>Focus Cases</h2>
+
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span id="focusCasesCount">0 tickets</span>
+
+              <button type="button" id="focusCasesRefreshButton">
+                Refresh
+              </button>
             </div>
           </div>
 
-          <section class="card">
-            <div class="empty-state">
-              Focus Cases functionality will be added later.
-            </div>
-          </section>
+          <div id="focusCasesStatus" style="margin-bottom:12px;">
+            Loading Focus Cases...
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table id="focusCasesTable" style="width:100%; border-collapse:collapse;">
+              <thead>
+                <tr>
+                  <th style="width:40%; text-align:left; padding:12px;">
+                    Cases
+                  </th>
+                  <th style="width:60%; text-align:left; padding:12px;">
+                    Latest Update
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody id="focusCasesTableBody">
+              </tbody>
+            </table>
+          </div>
 
         </section>
 

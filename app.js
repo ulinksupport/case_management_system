@@ -32,6 +32,9 @@ const appConfig = {
     zohoTickets:
       "/webhook/zoho-tickets-feed",
 
+    focusCases:
+      "/webhook/cms-focus-cases",
+
     zohoChildTickets:
       "/webhook/cms2-child-tickets",
 
@@ -195,6 +198,8 @@ async function handleSignout() {
   });
 
   showLogin();
+  window.location.reload();
+  return;
 
   authElements.loginPassword.focus();
 }
@@ -8731,13 +8736,260 @@ function handleGlobalSearch() {
   showToast("No Zoho Cases matched that search.");
 }
 
+// ==========================================
+// FOCUS CASES
+// ==========================================
+
+const focusCasesCache = {
+  data: null,
+  loadedAt: 0,
+  loading: false
+};
+
+const focusCasesRefreshMs = 30 * 60 * 1000;
+
+function renderFocusCases(cases) {
+  const tbody = document.getElementById(
+    "focusCasesTableBody"
+  );
+
+  const count = document.getElementById(
+    "focusCasesCount"
+  );
+
+  if (!tbody || !count) return;
+
+  tbody.replaceChildren();
+
+  count.textContent = `${cases.length} tickets`;
+
+  if (!cases.length) {
+    const row = tbody.insertRow();
+    const cell = row.insertCell();
+
+    cell.colSpan = 2;
+    cell.style.padding = "20px";
+    cell.textContent = "No active Focus Cases.";
+
+    return;
+  }
+
+  for (const item of cases) {
+    const row = tbody.insertRow();
+
+    row.style.borderBottom =
+      "1px solid rgba(128,128,128,0.20)";
+
+    // COLUMN 1: CASES
+
+    const caseCell = row.insertCell();
+
+    caseCell.style.padding = "14px 12px";
+    caseCell.style.verticalAlign = "top";
+    caseCell.style.overflowWrap = "anywhere";
+
+    const caseId = document.createElement("div");
+
+    caseId.style.fontWeight = "600";
+    caseId.style.marginBottom = "5px";
+
+    caseId.textContent = item.caseId || "-";
+
+    caseCell.appendChild(caseId);
+
+    const ticketLink = document.createElement("a");
+
+    const ticketId = String(item.ticketId || "");
+
+    const ticketUrl = new URL(
+      window.location.pathname,
+      window.location.origin
+    );
+
+    ticketUrl.searchParams.set(
+      "openTicket",
+      ticketId
+    );
+
+    ticketLink.href = ticketUrl.toString();
+    ticketLink.target = "_blank";
+    ticketLink.rel = "noopener noreferrer";
+
+    ticketLink.textContent =
+      `#${item.ticketNumber || ticketId}`;
+
+    ticketLink.style.color = "#2563eb";
+    ticketLink.style.fontWeight = "600";
+    ticketLink.style.textDecoration = "none";
+
+    caseCell.appendChild(ticketLink);
+
+    const subject = document.createElement("div");
+
+    subject.style.marginTop = "6px";
+    subject.style.lineHeight = "1.5";
+
+    subject.textContent = item.subject || "-";
+
+    caseCell.appendChild(subject);
+
+    // COLUMN 2: LATEST UPDATE
+
+    const updateCell = row.insertCell();
+
+    updateCell.style.padding = "14px 12px";
+    updateCell.style.verticalAlign = "top";
+    updateCell.style.lineHeight = "1.6";
+    updateCell.style.whiteSpace = "pre-wrap";
+    updateCell.style.overflowWrap = "anywhere";
+
+    updateCell.textContent =
+      item.latestUpdate || "Pending update";
+
+    if (
+      updateCell.textContent === "Pending update"
+    ) {
+      updateCell.style.color = "#94a3b8";
+    }
+  }
+}
+
+async function loadFocusCases(force = false) {
+  const status = document.getElementById(
+    "focusCasesStatus"
+  );
+
+  const button = document.getElementById(
+    "focusCasesRefreshButton"
+  );
+
+  if (!status || !button) return;
+
+  if (authElements.appShell.hidden) return;
+
+  if (focusCasesCache.loading) return;
+
+  // Reuse cached results when switching tabs.
+
+  if (
+    focusCasesCache.data !== null &&
+    !force &&
+    Date.now() - focusCasesCache.loadedAt <
+    focusCasesRefreshMs
+  ) {
+    renderFocusCases(focusCasesCache.data);
+    return;
+  }
+
+  focusCasesCache.loading = true;
+
+  button.disabled = true;
+
+  status.textContent =
+    focusCasesCache.data !== null
+      ? "Refreshing Focus Cases..."
+      : "Loading Focus Cases...";
+
+  try {
+    const response = await fetch(
+      buildApiUrl(appConfig.endpoints.focusCases),
+      {
+        method: "GET",
+        cache: "no-store",
+        signal: AbortSignal.timeout(60000)
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(
+        `HTTP ${response.status}`
+      );
+    }
+
+    const raw = await response.json();
+
+    const result = Array.isArray(raw)
+      ? raw[0]
+      : raw;
+
+    if (
+      !result ||
+      result.success !== true ||
+      !Array.isArray(result.cases)
+    ) {
+      throw new Error(
+        "Invalid Focus Cases response."
+      );
+    }
+
+    if (authElements.appShell.hidden) return;
+
+    focusCasesCache.data = result.cases;
+    focusCasesCache.loadedAt = Date.now();
+
+    renderFocusCases(result.cases);
+
+    status.textContent =
+      "Last refreshed: " +
+      new Date().toLocaleString("en-SG", {
+        timeZone: "Asia/Singapore"
+      }) +
+      " SGT";
+
+  } catch (error) {
+    console.error(
+      "Unable to load Focus Cases:",
+      error
+    );
+
+    status.textContent =
+      focusCasesCache.data !== null
+        ? "Refresh failed. Showing previous results."
+        : "Unable to load Focus Cases. Click Refresh.";
+
+  } finally {
+    focusCasesCache.loading = false;
+    button.disabled = false;
+  }
+}
+
+function bindFocusCasesEvents() {
+  const button = document.getElementById(
+    "focusCasesRefreshButton"
+  );
+
+  button?.addEventListener("click", () => {
+    loadFocusCases(true);
+  });
+
+  // Refresh only while the Focus Cases view is open.
+
+  setInterval(() => {
+    const view = document.getElementById(
+      "view-focus-cases"
+    );
+
+    if (
+      view?.classList.contains("active") &&
+      !authElements.appShell.hidden
+    ) {
+      loadFocusCases();
+    }
+  }, 60000);
+}
+
 function bindEvents() {
+  bindFocusCasesEvents();
+
   document.querySelectorAll(".nav-item").forEach((item) => {
     item.addEventListener("click", () => {
       const viewName =
         item.dataset.view;
 
       showView(viewName);
+      if (viewName === "focus-cases") {
+        loadFocusCases();
+      }
 
       if (viewName === "velox") {
         refreshVeloxData();
