@@ -6,7 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="api-base-url" content="https://n8n.ulinkassist.com" />
   <meta name="description" content="Ulink Assist Case Management System dashboard." />
-  <title>Ulink Assist | Case Management System</title>
+  <title>Ulink CMS - Case Management System</title>
+  <link rel="icon" type="image/jpeg" href="ulink-assist-logo.jpeg" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="chatbot.css">
 </head>
@@ -51,6 +52,12 @@
           <span class="nav-text">Zoho Cases</span>
           <span class="nav-count" id="navCaseCount">0</span>
         </button>
+
+        <button class="nav-item" data-view="focus-cases" type="button">
+          <span class="nav-icon">◎</span>
+          <span class="nav-text">Focus Cases</span>
+        </button>
+
         <button class="nav-item" data-view="velox" type="button">
           <span class="nav-icon">V</span>
           <span class="nav-text">Velox Transcripts</span>
@@ -405,6 +412,23 @@
           </section>
         </section>
 
+        <!-- FOCUS CASES -->
+        <section class="view" id="view-focus-cases">
+
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">FOCUS CASES</p>
+              <h1>Focus Cases</h1>
+            </div>
+          </div>
+
+          <section class="card">
+            <div class="empty-state">
+              Focus Cases functionality will be added later.
+            </div>
+          </section>
+
+        </section>
 
         <!-- WHATSAPP CONVERSATION DETAIL -->
         <section class="view" id="view-whatsapp-detail">
