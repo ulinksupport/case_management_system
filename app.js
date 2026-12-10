@@ -2939,43 +2939,10 @@ function renderCaseTable() {
         </div>
       </td>
       
-      <td>
+            <td>
         <div class="primary-text">${escapeHtml(item.caseTypeLabel)}</div>
         <div class="secondary-text">${escapeHtml(item.caseDescription)}</div>
       </td>
-      <td>
-        <div class="primary-text">
-          ${Array.isArray(item.relatedTickets)
-          ? item.relatedTickets.length
-          : 0
-        } tickets
-        </div>
-      </td>
-      <td>
-        <div class="channel-stack">
-          ${item.channels.map((channel) => `<span class="channel-icon" title="${escapeHtml(channel)}">${escapeHtml(getChannelLabel(channel))}</span>`).join("")}
-        </div>
-      </td>
-      <td>
-        <div class="primary-text">${escapeHtml(item.latestInteraction)}</div>
-        <div class="secondary-text">${escapeHtml(item.latestInteractionNote)}</div>
-      </td>
-      <td>
-        <span class="pill ${displayLinkClass}">
-          ${escapeHtml(displayLinkText)}
-        </span>
-      </td>
-
-      ${showPriority
-          ? `
-      <td>
-        <span class="pill ${getPriorityClass(item.priority)}">
-          ${escapeHtml(item.priority || "—")}
-        </span>
-      </td>
-    `
-          : ""
-        }
 
       <td>
         <div class="primary-text">${escapeHtml(item.updatedAt)}</div>
@@ -2998,7 +2965,44 @@ function renderCaseTable() {
           : ""
         }
       </td>
-    </tr>
+
+      <td>
+        <div class="primary-text">${escapeHtml(item.latestInteraction)}</div>
+        <div class="secondary-text">${escapeHtml(item.latestInteractionNote)}</div>
+      </td>
+
+      <td>
+        <div class="primary-text">
+          ${Array.isArray(item.relatedTickets)
+          ? item.relatedTickets.length
+          : 0
+        } tickets
+        </div>
+      </td>
+
+      <td>
+        <span class="pill ${displayLinkClass}">
+          ${escapeHtml(displayLinkText)}
+        </span>
+      </td>
+
+      <td>
+        <div class="channel-stack">
+          ${item.channels.map((channel) => `<span class="channel-icon" title="${escapeHtml(channel)}">${escapeHtml(getChannelLabel(channel))}</span>`).join("")}
+        </div>
+      </td>
+
+      ${showPriority
+          ? `
+      <td>
+        <span class="pill ${getPriorityClass(item.priority)}">
+          ${escapeHtml(item.priority || "—")}
+        </span>
+      </td>
+    `
+          : ""
+        }
+        </tr>
   `}).join("");
 }
 
@@ -5357,7 +5361,7 @@ function renderCaseDetail(caseItem) {
       })
       .join("");
 
-  elements.caseRecord.innerHTML += `
+  document.getElementById("caseCommunicationLinks").innerHTML = `
   <div class="velox-manual-link">
     <div class="velox-manual-link-title">
       Link Selected Velox Calls
@@ -5435,7 +5439,7 @@ function renderCaseDetail(caseItem) {
       })
       .join("");
 
-  elements.caseRecord.innerHTML += `
+  document.getElementById("caseCommunicationLinks").innerHTML += `
     <div class="velox-manual-link">
       <div class="velox-manual-link-title">
         Link WhatsApp Chats
@@ -7846,6 +7850,19 @@ async function resolveAiGuidanceAction(
 }
 
 function renderAiCaseGuidance(caseItem) {
+
+  const opsReviewPanel =
+    document.getElementById("caseOpsReview");
+
+  if (opsReviewPanel) {
+    opsReviewPanel.innerHTML = `
+      <div class="empty-state">
+        Ops Review becomes available when
+        AI Case Guidance is ready.
+      </div>
+    `;
+  }
+
   const ticketId =
     String(
       caseItem?.zohoTicketId || ""
@@ -8160,7 +8177,7 @@ function renderAiCaseGuidance(caseItem) {
     </div>
 
 
-    <div class="ai-guidance-meta">
+        <div class="ai-guidance-meta">
       ${escapeHtml(sourceLabel)}
       ${generatedAt
       ? ` · ${escapeHtml(
@@ -8169,7 +8186,9 @@ function renderAiCaseGuidance(caseItem) {
       : ""
     }
     </div>
+  `;
 
+  opsReviewPanel.innerHTML = `
 
     <div class="ops-review-section">
 

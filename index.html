@@ -76,6 +76,13 @@
         </button>
       </nav>
 
+      <!-- OPEN TICKET STATISTICS -->
+      <div class="nav-label sidebar-kpi-heading">
+        Open Tickets
+      </div>
+
+      <div class="sidebar-kpi-grid" id="kpiGrid"></div>
+
       <div class="sidebar-note">
         <strong>Read-only</strong>
         Email, WhatsApp, Velox are grouped into one Case. AI content is for reference only.
@@ -111,8 +118,6 @@
             </div>
             <div class="last-updated">Last refreshed<br /><strong id="lastUpdatedText">—</strong></div>
           </div>
-
-          <div class="kpi-grid" id="kpiGrid"></div>
 
           <section class="card cases-card">
             <div class="card-header">
@@ -156,12 +161,13 @@
                   <tr>
                     <th>Zoho Cases</th>
                     <th>Case Type</th>
-                    <th>Linked Tickets</th>
-                    <th>Channels</th>
-                    <th>Latest Interaction</th>
-                    <th>Linked Velox</th>
-                    <th id="casePriorityHeader" hidden>Priority</th>
                     <th>Updated At</th>
+                    <th>Latest Interaction</th>
+                    <th>Linked Tickets</th>
+                    <th>Linked Velox</th>
+                    <th>Channels</th>
+                    <th id="casePriorityHeader" hidden>Priority</th>
+
                   </tr>
                 </thead>
                 <tbody id="caseTableBody"></tbody>
@@ -576,53 +582,117 @@
           </div>
         </section>
 
+        <!-- ZOHO CASE DETAIL -->
         <section class="view" id="view-detail">
-          <button class="back-button" id="backButton" type="button">← Back to All Cases</button>
 
-          <section class="card case-hero" id="caseHero"></section>
+          <button class="back-button" id="backButton" type="button">
+            ← Back to All Cases
+          </button>
 
-          <div class="detail-grid">
-            <section class="card detail-main-card">
-              <div class="tabs" role="tablist">
-                <button class="tab active" data-tab="timeline" type="button">Unified Timeline</button>
-                <!-- <button class="tab" id="aiSummaryTab" data-tab="ai-summary" type="button">
-                  AI Summary
-                </button> -->
-                <button class="tab" data-tab="tickets" type="button">Linked Tickets</button>
+          <!-- PATIENT AND CASE INFORMATION -->
+
+          <section class="card case-hero" id="caseHero">
+          </section>
+
+
+          <!-- FULL WIDTH AI CASE GUIDANCE -->
+
+          <section class="card case-guidance-card">
+
+            <div class="card-header">
+              <div>
+                <h2>AI Case Guidance</h2>
+                <p>
+                  Loads automatically when this case is opened
+                </p>
               </div>
+
+              <span class="readonly-mini">
+                Read-only
+              </span>
+            </div>
+
+            <div class="ai-panel" id="aiPanel"></div>
+
+          </section>
+
+
+          <!-- LOWER CASE DETAIL LAYOUT -->
+
+          <div class="detail-grid case-detail-layout">
+
+            <!-- LEFT MAIN CONTENT -->
+
+            <section class="card detail-main-card">
+
+              <div class="tabs" role="tablist">
+
+                <button class="tab active" data-tab="timeline" type="button">
+                  Unified Timeline
+                </button>
+
+                <button class="tab" data-tab="tickets" type="button">
+                  Linked Tickets
+                </button>
+
+                <button class="tab" data-tab="record" type="button">
+                  Case Record
+                </button>
+
+                <button class="tab" data-tab="communications" type="button">
+                  Link Chats &amp; Calls
+                </button>
+
+              </div>
+
+
+              <!-- TIMELINE TAB -->
 
               <div class="tab-panel active" id="tab-timeline">
 
                 <div class="timeline-toolbar">
 
                   <div class="segment-control" id="timelineFilters">
-                    <button class="segment active" data-channel="all" type="button">All</button>
-                    <button class="segment" data-channel="email" type="button">Email</button>
-                    <button class="segment" data-channel="whatsapp" type="button">WhatsApp</button>
-                    <button class="segment" data-channel="velox" type="button">Operi Calls</button>
+
+                    <button class="segment active" data-channel="all" type="button">
+                      All
+                    </button>
+
+                    <button class="segment" data-channel="email" type="button">
+                      Email
+                    </button>
+
+                    <button class="segment" data-channel="whatsapp" type="button">
+                      WhatsApp
+                    </button>
+
+                    <button class="segment" data-channel="velox" type="button">
+                      Operi Calls
+                    </button>
+
                   </div>
 
                   <span class="result-count">
-                    <strong id="timelineCount">0</strong> entries
+                    <strong id="timelineCount">0</strong>
+                    entries
                   </span>
 
                 </div>
 
-                <div class="timeline" id="timelineContainer"></div>
+                <div class="timeline" id="timelineContainer">
+                </div>
 
               </div>
 
-              <!-- <div class="tab-panel" id="tab-ai-summary">
-                <div class="ai-summary-timeline" id="aiSummaryTimeline">
-                  <div class="empty-state">
-                    No AI summaries available.
-                  </div>
-                </div>
-              </div> -->
+
+              <!-- LINKED TICKETS TAB -->
 
               <div class="tab-panel" id="tab-tickets">
+
                 <div class="table-wrap">
+
                   <table id="linkedTicketsTable">
+
                     <thead>
                       <tr>
                         <th>Ticket</th>
@@ -632,55 +702,109 @@
                         <th>Action</th>
                       </tr>
                     </thead>
+
                     <tbody id="ticketTableBody"></tbody>
+
                   </table>
+
                 </div>
+
               </div>
+
+
+              <!-- CASE RECORD TAB -->
+
+              <div class="tab-panel" id="tab-record">
+
+                <div class="case-tab-heading">
+                  <h2>Case Record</h2>
+                  <p>Core identifiers and linked data</p>
+                </div>
+
+                <div class="record-list" id="caseRecord">
+                </div>
+
+              </div>
+
+
+              <!-- COMMUNICATION LINKING TAB -->
+
+              <div class="tab-panel" id="tab-communications">
+
+                <div class="case-tab-heading">
+                  <h2>Link Chats &amp; Calls</h2>
+
+                  <p>
+                    Link existing WhatsApp conversations
+                    and Velox calls to this case.
+                  </p>
+                </div>
+
+                <div id="caseCommunicationLinks" class="case-communication-grid">
+                </div>
+
+              </div>
+
             </section>
 
-            <aside class="side-stack">
-              <section class="card">
-                <div class="card-header">
-                  <div>
-                    <h2>AI Case Guidance</h2>
-                    <p>Loads automatically when this case is opened</p>
-                  </div>
-                  <span class="readonly-mini">Read-only</span>
-                </div>
-                <div class="ai-panel" id="aiPanel"></div>
-              </section>
+
+            <!-- RIGHT SIDE SUPPORTING SECTIONS -->
+
+            <aside class="side-stack case-support-stack">
+
+              <!-- OPS REVIEW -->
 
               <section class="card">
+
                 <div class="card-header">
                   <div>
-                    <h2>Case Record</h2>
-                    <p>Core identifiers and linked data</p>
+                    <h2>Ops Review</h2>
+                    <p>Corrections and operational guidance</p>
                   </div>
                 </div>
-                <div class="record-list" id="caseRecord"></div>
+
+                <div id="caseOpsReview" class="case-ops-review">
+
+                  <div class="empty-state">
+                    Waiting for AI Case Guidance.
+                  </div>
+
+                </div>
+
               </section>
 
+
+              <!-- DOCUMENTS AND MEDIA -->
+
               <section class="card">
+
                 <div class="card-header">
+
                   <div>
-                    <h2>Documents & Media</h2>
-                    <p>Files attached across this Zoho Case</p>
+                    <h2>Documents &amp; Media</h2>
+                    <p>Files attached across this case</p>
                   </div>
 
                   <span class="readonly-mini" id="caseMediaCount">
                     0 files
                   </span>
+
                 </div>
 
                 <div class="media-list" id="caseMediaList">
+
                   <div class="empty-state">
                     No documents or media found.
                   </div>
+
                 </div>
+
               </section>
 
             </aside>
+
           </div>
+
         </section>
       </div>
     </main>
