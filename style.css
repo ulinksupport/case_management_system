@@ -3076,6 +3076,45 @@ tr[data-velox-id] .secondary-text {
   min-width: 0;
 }
 
+/* --------------------------------------------------
+   FOCUS CASES - RELATIONSHIP DIVIDERS
+   -------------------------------------------------- */
+
+#focusCasesTableBody .focus-group-divider td {
+  padding: 0;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.focus-group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 13px;
+  border: 0;
+  background: transparent;
+  color: var(--brand-dark);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+
+.focus-group-toggle:hover {
+  background: rgba(18, 111, 146, 0.06);
+}
+
+.focus-group-indicator {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+#focusCasesTableBody tr[hidden] {
+  display: none;
+}
 
 /* --------------------------------------------------
    RESPONSIVE LAYOUT

@@ -8767,6 +8767,12 @@ const focusCasesCache = {
 
 const focusCasesRefreshMs = 30 * 60 * 1000;
 
+const focusGroupExpanded = {
+  parent: true,
+  child: false,
+  unlinked: false
+};
+
 function renderFocusCases(cases) {
   const tbody = document.getElementById(
     "focusCasesTableBody"
@@ -8793,82 +8799,180 @@ function renderFocusCases(cases) {
     return;
   }
 
-  for (const item of cases) {
-    const row = tbody.insertRow();
+  const groups = [
+    {
+      label: "Parent Tickets",
+      type: "parent"
+    },
+    {
+      label: "Child Tickets",
+      type: "child"
+    },
+    {
+      label: "Unlinked Tickets",
+      type: "unlinked"
+    }
+  ];
 
-    row.style.borderBottom =
-      "1px solid rgba(128,128,128,0.20)";
+  for (const group of groups) {
 
-    // COLUMN 1: CASES
+    const tickets = cases.filter(item => {
+      const type = String(
+        item.associatedType || ""
+      ).trim().toLowerCase();
 
-    const caseCell = row.insertCell();
+      if (group.type === "unlinked") {
+        return type !== "parent" &&
+          type !== "child";
+      }
 
-    caseCell.style.padding = "14px 12px";
-    caseCell.style.verticalAlign = "top";
-    caseCell.style.overflowWrap = "anywhere";
+      return type === group.type;
+    });
 
-    const caseId = document.createElement("div");
+    // Section divider
 
-    caseId.style.fontWeight = "600";
-    caseId.style.marginBottom = "5px";
+    const dividerRow = tbody.insertRow();
 
-    caseId.textContent = item.caseId || "-";
+    dividerRow.className =
+      "focus-group-divider";
 
-    caseCell.appendChild(caseId);
+    const dividerCell =
+      dividerRow.insertCell();
 
-    const ticketLink = document.createElement("a");
+    dividerCell.colSpan = 2;
 
-    const ticketId = String(item.ticketId || "");
+    dividerCell.innerHTML = `
+  <button
+    type="button"
+    class="focus-group-toggle"
+    aria-expanded="${focusGroupExpanded[group.type]}"
+  >
+    <span>
+      ${group.label} (${tickets.length})
+    </span>
 
-    const ticketUrl = new URL(
-      window.location.pathname,
-      window.location.origin
+    <span class="focus-group-indicator">
+      ${focusGroupExpanded[group.type]
+        ? "View less ▲"
+        : "View more ▼"}
+    </span>
+  </button>
+`;
+
+    const toggleButton = dividerCell.querySelector(
+      ".focus-group-toggle"
     );
 
-    ticketUrl.searchParams.set(
-      "openTicket",
-      ticketId
-    );
+    toggleButton.addEventListener("click", () => {
+      focusGroupExpanded[group.type] =
+        !focusGroupExpanded[group.type];
 
-    ticketLink.href = ticketUrl.toString();
-    ticketLink.target = "_blank";
-    ticketLink.rel = "noopener noreferrer";
+      const expanded =
+        focusGroupExpanded[group.type];
 
-    ticketLink.textContent =
-      `#${item.ticketNumber || ticketId}`;
+      tbody.querySelectorAll(
+        `tr[data-focus-group="${group.type}"]`
+      ).forEach(row => {
+        row.hidden = !expanded;
+      });
 
-    ticketLink.style.color = "#2563eb";
-    ticketLink.style.fontWeight = "600";
-    ticketLink.style.textDecoration = "none";
+      toggleButton.setAttribute(
+        "aria-expanded",
+        String(expanded)
+      );
 
-    caseCell.appendChild(ticketLink);
+      toggleButton.querySelector(
+        ".focus-group-indicator"
+      ).textContent = expanded
+          ? "View less ▲"
+          : "View more ▼";
+    });
 
-    const subject = document.createElement("div");
+    // Tickets within this section
 
-    subject.style.marginTop = "6px";
-    subject.style.lineHeight = "1.5";
+    for (const item of tickets) {
 
-    subject.textContent = item.subject || "-";
+      const row = tbody.insertRow();
 
-    caseCell.appendChild(subject);
+      row.dataset.focusGroup = group.type;
 
-    // COLUMN 2: LATEST UPDATE
+      row.hidden =
+        !focusGroupExpanded[group.type];
 
-    const updateCell = row.insertCell();
+      row.style.borderBottom =
+        "1px solid rgba(128,128,128,0.20)";
 
-    updateCell.style.padding = "14px 12px";
-    updateCell.style.verticalAlign = "top";
-    updateCell.style.lineHeight = "1.6";
-    updateCell.style.whiteSpace = "pre-wrap";
-    updateCell.style.overflowWrap = "anywhere";
+      // COLUMN 1: CASES
 
-    updateCell.textContent =
-      item.latestUpdate || "Pending update";
+      const caseCell = row.insertCell();
 
-    if (
-      updateCell.textContent === "Pending update"
-    ) {
-      updateCell.style.color = "#94a3b8";
+      caseCell.style.padding = "14px 12px";
+      caseCell.style.verticalAlign = "top";
+      caseCell.style.overflowWrap = "anywhere";
+
+      const caseId = document.createElement("div");
+
+      caseId.style.fontWeight = "600";
+      caseId.style.marginBottom = "5px";
+
+      caseId.textContent = item.caseId || "-";
+
+      caseCell.appendChild(caseId);
+
+      const ticketLink = document.createElement("a");
+
+      const ticketId = String(item.ticketId || "");
+
+      const ticketUrl = new URL(
+        window.location.pathname,
+        window.location.origin
+      );
+
+      ticketUrl.searchParams.set(
+        "openTicket",
+        ticketId
+      );
+
+      ticketLink.href = ticketUrl.toString();
+      ticketLink.target = "_blank";
+      ticketLink.rel = "noopener noreferrer";
+
+      ticketLink.textContent =
+        `#${item.ticketNumber || ticketId}`;
+
+      ticketLink.style.color = "#2563eb";
+      ticketLink.style.fontWeight = "600";
+      ticketLink.style.textDecoration = "none";
+
+      caseCell.appendChild(ticketLink);
+
+      const subject = document.createElement("div");
+
+      subject.style.marginTop = "6px";
+      subject.style.lineHeight = "1.5";
+
+      subject.textContent = item.subject || "-";
+
+      caseCell.appendChild(subject);
+
+      // COLUMN 2: LATEST UPDATE
+
+      const updateCell = row.insertCell();
+
+      updateCell.style.padding = "14px 12px";
+      updateCell.style.verticalAlign = "top";
+      updateCell.style.lineHeight = "1.6";
+      updateCell.style.whiteSpace = "pre-wrap";
+      updateCell.style.overflowWrap = "anywhere";
+
+      updateCell.textContent =
+        item.latestUpdate || "Pending update";
+
+      if (
+        updateCell.textContent === "Pending update"
+      ) {
+        updateCell.style.color = "#94a3b8";
+      }
     }
   }
 }
