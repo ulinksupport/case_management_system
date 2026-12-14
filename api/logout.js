@@ -11,7 +11,8 @@ export default function handler(req, res) {
             "ulink_session=",
             "HttpOnly",
             "Secure",
-            "SameSite=Lax",
+            "SameSite=None",
+            "Partitioned",
             "Path=/",
             "Max-Age=0"
         ].join("; ")
