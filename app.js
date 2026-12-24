@@ -79,7 +79,7 @@ const appConfig = {
 
   },
 
-  zohoRefreshIntervalMs: 15000
+  zohoRefreshIntervalMs: 60000
 };
 
 const authElements = {
@@ -4716,51 +4716,26 @@ function collectCaseMedia(caseItem) {
 }
 
 function openCaseMedia(file) {
-  if (
-    !file.ticketId ||
-    !file.parentId ||
-    !file.id
-  ) {
+  if (!file.ticketId || !file.parentId || !file.id) {
     showToast(
       "This attachment does not have enough information to open."
     );
-
     return;
   }
 
-  const params =
-    new URLSearchParams({
-      ticketId:
-        file.ticketId,
-
-      mode:
-        "attachment",
-
-      parentType:
-        file.parentType,
-
-      parentId:
-        file.parentId,
-
-      attachmentId:
-        file.id,
-
-      fileName:
-        file.name
-    });
+  const params = new URLSearchParams({
+    ticketId: file.ticketId,
+    parentType: file.parentType,
+    parentId: file.parentId,
+    attachmentId: file.id,
+    fileName: file.name
+  });
 
   const url =
-    buildApiUrl(
-      appConfig.endpoints
-        .zohoTicketDetail
-    ) +
+    buildApiUrl("/webhook/cms-media") +
     `?${params.toString()}`;
 
-  window.open(
-    url,
-    "_blank",
-    "noopener,noreferrer"
-  );
+  window.open(url, "_blank", "noopener,noreferrer");
 }
 
 function renderCaseMedia(caseItem) {
@@ -7458,7 +7433,17 @@ function activateTab(tabName) {
 }
 
 let caseDetailRefreshTimer = null;
+let caseDetailRefreshInProgress = false;
+
 async function refreshOpenCaseFromDatabase() {
+  if (
+    document.hidden ||
+    caseDetailRefreshInProgress ||
+    !document.getElementById("view-detail")
+      ?.classList.contains("active")
+  ) {
+    return;
+  }
   const caseId = state.selectedCaseId;
 
   if (!caseId) {
@@ -7477,6 +7462,8 @@ async function refreshOpenCaseFromDatabase() {
   ) {
     return;
   }
+
+  caseDetailRefreshInProgress = true;
 
   try {
     const detail =
@@ -7565,6 +7552,8 @@ async function refreshOpenCaseFromDatabase() {
       "Background case refresh failed:",
       error
     );
+  } finally {
+    caseDetailRefreshInProgress = false;
   }
 }
 
@@ -8496,7 +8485,7 @@ async function openCase(caseId) {
   caseDetailRefreshTimer =
     setInterval(
       refreshOpenCaseFromDatabase,
-      15000
+      120000
     );
 
   // Dummy records do not have a real Zoho ID.
