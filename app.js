@@ -22,8 +22,8 @@ const CLIENT_KNOWLEDGE_LIST = [
     name: "Singlife IPMI"
   },
   {
-    id: "etiqa",
-    name: "Etiqa"
+    id: "others",
+    name: "Others"
   }
 ];
 
@@ -8227,7 +8227,7 @@ function renderAiCaseGuidance(caseItem) {
           class="ops-review-button"
           id="saveKnowledgeBaseButton"
         >
-          Save to Knowledge Base
+          Save to General KB (for all clients)
         </button>
 
         <button
@@ -8235,7 +8235,7 @@ function renderAiCaseGuidance(caseItem) {
           class="ops-review-button secondary"
           id="saveCaseKnowledgeBaseButton"
         >
-          Save to Case-specific Knowledge Base
+          Save to KB Specific to this case
         </button>
 
         <button
@@ -8244,7 +8244,7 @@ function renderAiCaseGuidance(caseItem) {
           id="saveClientKnowledgeBaseButton"
           data-ai-save-client-kb
         >
-          Save to Client Knowledge Base
+          Save to Client Specific KB (choose multiple clients)
         </button>
 
       </div>
