@@ -49,7 +49,8 @@ export default function handler(req, res) {
             `ulink_session=${cookieValue}`,
             "HttpOnly",
             "Secure",
-            "SameSite=Lax",
+            "SameSite=None",
+            "Partitioned",
             "Path=/",
             "Max-Age=28800"
         ].join("; ")
